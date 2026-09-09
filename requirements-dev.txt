@@ -22,3 +22,7 @@ pytest==9.0.3
 # pytest above is the version this harness pins. It is spelled out anyway so
 # that bumping the harness shows what else it moved.
 pytest-homeassistant-custom-component==0.13.357
+
+# The ruff job reads its version from here through the action's version-file
+# input, so a ruff release cannot redden the build on its own.
+ruff==0.16.6

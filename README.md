@@ -258,7 +258,7 @@ Logs appear in **Settings > System > Logs** or in `home-assistant.log`.
 ## Development
 
 ```sh
-python -m venv venv && venv/bin/pip install -r requirements-dev.txt ruff
+python -m venv venv && venv/bin/pip install -r requirements-dev.txt
 venv/bin/python -m pytest tests                        # parsing
 venv/bin/python -m pytest tests/test_integration.py -c tests/pytest.ini
 venv/bin/ruff check custom_components tests
