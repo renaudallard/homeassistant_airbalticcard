@@ -1,0 +1,24 @@
+# Pinned so a green run here means a green run in CI, and so a release of
+# something upstream cannot redden a build while the integration itself is
+# still fine.
+#
+# The parsing job needs only the first three. It installs them by name and
+# takes the version from this file with pip's -c, so each version is written
+# down once and the Home Assistant harness never reaches that job.
+
+# tests/test_api_parsing.py needs only these three and runs without Home
+# Assistant, which is why the parsing lives in a module of its own.
+aiohttp==3.14.3
+beautifulsoup4==4.15.0
+pytest==9.0.3
+
+# tests/test_integration.py drives a real Home Assistant and skips itself when
+# this is missing. The harness pins the Home Assistant release it was built
+# against, so pin the harness too: resolving it freely picks up whatever is
+# newest, including prereleases its own fixtures do not work with.
+#
+# This pin needs Python 3.14, which is what Home Assistant 2026.8 requires.
+#
+# pytest above is the version this harness pins. It is spelled out anyway so
+# that bumping the harness shows what else it moved.
+pytest-homeassistant-custom-component==0.13.357
