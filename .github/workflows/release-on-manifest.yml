@@ -64,12 +64,14 @@ jobs:
         run: |
           set -eu
           mkdir -p dist
-          zip -r "dist/airbalticcard-v${{ steps.ver.outputs.version }}.zip" \
-            custom_components/airbalticcard \
-            hacs.json \
-            LICENSE \
-            README.md \
-            -x "*/__pycache__/*" "*/.mypy_cache/*" "*/.pytest_cache/*" "*.pyc" "*.pyo"
+          # The files of the integration at the root of the zip: hacs.json
+          # names it, and HACS and the Marketplace extract it into
+          # custom_components/airbalticcard/
+          cd custom_components/airbalticcard
+          zip -qr ../../dist/airbalticcard.zip . \
+            -x "__pycache__/*" "*/__pycache__/*" "*.pyc" "*.pyo"
+          cd ../..
+          unzip -l dist/airbalticcard.zip
 
       - name: Create release
         if: steps.ver.outputs.release == 'true'
@@ -83,4 +85,4 @@ jobs:
           draft: false
           prerelease: false
           generateReleaseNotes: true
-          artifacts: dist/airbalticcard-v${{ steps.ver.outputs.version }}.zip
+          artifacts: dist/airbalticcard.zip
