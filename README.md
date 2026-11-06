@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.2-blue" alt="Version">
+  <img src="https://img.shields.io/badge/version-1.3.3-blue" alt="Version">
   <img src="https://img.shields.io/badge/HA-2025.10%2B-41BDF5" alt="Home Assistant">
   <img src="https://img.shields.io/badge/Python-3.13%2B-3776AB" alt="Python">
   <img src="https://img.shields.io/badge/IoT%20class-cloud__polling-yellow" alt="IoT class">
@@ -156,6 +156,11 @@ Logs appear in **Settings > System > Logs** or in `home-assistant.log`.
 ---
 
 ## Changelog
+
+### 1.3.3
+- HACS and the Home Assistant Marketplace install the integration from
+  `airbalticcard.zip`, attached to each release, which now holds only the
+  files of the integration.
 
 ### 1.3.2
 - The SIM sensors no longer read unavailable after a restart. Since 1.3.1 they
