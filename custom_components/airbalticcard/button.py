@@ -25,11 +25,7 @@ async def async_setup_entry(
     """Set up the AirBalticCard manual refresh button."""
     runtime = entry.runtime_data
     async_add_entities(
-        [
-            AirBalticCardRefreshButton(
-                runtime.coordinator, runtime.account_id, runtime.username
-            )
-        ]
+        [AirBalticCardRefreshButton(runtime.coordinator, runtime.account_id)]
     )
 
 
@@ -40,11 +36,9 @@ class AirBalticCardRefreshButton(AirBalticCardAccountEntity, ButtonEntity):
     _attr_icon = "mdi:refresh"
     _attr_translation_key = "refresh"
 
-    def __init__(
-        self, coordinator: AirBalticCardCoordinator, account_id: str, username: str
-    ) -> None:
+    def __init__(self, coordinator: AirBalticCardCoordinator, account_id: str) -> None:
         """Set the account-scoped unique ID."""
-        super().__init__(coordinator, account_id, username)
+        super().__init__(coordinator, account_id)
         self._attr_unique_id = f"{DOMAIN}_{account_id}_refresh"
 
     @property

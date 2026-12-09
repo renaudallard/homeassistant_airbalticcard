@@ -41,18 +41,14 @@ jobs:
           args: format --check custom_components tests
 
   tests:
-    # 3.13 is what the oldest supported Home Assistant needs, 3.14 what the
-    # current one needs.
-    name: tests (py${{ matrix.python }})
+    name: tests
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python: ["3.13", "3.14"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: ${{ matrix.python }}
+          # What the oldest supported Home Assistant, 2026.8, needs.
+          python-version: "3.14"
       # By name rather than -r, so the harness stays out of this job. The
       # versions still come from the one file.
       - run: pip install -c requirements-dev.txt aiohttp beautifulsoup4 pytest

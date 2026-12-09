@@ -11,7 +11,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.aiohttp_client import async_create_clientsession
 
 from .airbalticcard_api import AirBalticCardAPI
-from .const import DOMAIN, PLATFORMS
+from .const import ACCOUNT_MODEL, DOMAIN, MANUFACTURER, PLATFORMS
 from .coordinator import AirBalticCardCoordinator
 from .migration import async_migrate_registries
 from .models import AirBalticCardRuntimeData
@@ -43,10 +43,20 @@ async def async_setup_entry(
     coordinator = AirBalticCardCoordinator(hass, entry, api)
     await coordinator.async_config_entry_first_refresh()
 
+    # The SIM devices link to the account device by its registry id, so it
+    # must exist before any platform adds a SIM entity.
+    account_device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        identifiers={(DOMAIN, f"{entry.entry_id}_account")},
+        name=f"AirBalticCard Account ({username})",
+        manufacturer=MANUFACTURER,
+        model=ACCOUNT_MODEL,
+    )
+
     entry.runtime_data = AirBalticCardRuntimeData(
         coordinator=coordinator,
         account_id=entry.entry_id,
-        username=username,
+        account_device_id=account_device.id,
     )
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)

@@ -7,7 +7,7 @@ from typing import Any
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .const import ACCOUNT_MODEL, DOMAIN, MANUFACTURER, SIM_MODEL
+from .const import DOMAIN, MANUFACTURER, SIM_MODEL
 from .coordinator import AirBalticCardCoordinator
 
 
@@ -16,17 +16,12 @@ class AirBalticCardAccountEntity(CoordinatorEntity[AirBalticCardCoordinator]):
 
     _attr_has_entity_name = True
 
-    def __init__(
-        self, coordinator: AirBalticCardCoordinator, account_id: str, username: str
-    ) -> None:
-        """Attach the entity to the account device."""
+    def __init__(self, coordinator: AirBalticCardCoordinator, account_id: str) -> None:
+        """Attach the entity to the account device registered at setup."""
         super().__init__(coordinator)
         self._account_id = account_id
         self._attr_device_info = DeviceInfo(
-            identifiers={(DOMAIN, f"{account_id}_account")},
-            name=f"AirBalticCard Account ({username})",
-            manufacturer=MANUFACTURER,
-            model=ACCOUNT_MODEL,
+            identifiers={(DOMAIN, f"{account_id}_account")}
         )
 
 
@@ -36,7 +31,11 @@ class AirBalticCardSimEntity(CoordinatorEntity[AirBalticCardCoordinator]):
     _attr_has_entity_name = True
 
     def __init__(
-        self, coordinator: AirBalticCardCoordinator, account_id: str, sim_number: str
+        self,
+        coordinator: AirBalticCardCoordinator,
+        account_id: str,
+        account_device_id: str,
+        sim_number: str,
     ) -> None:
         """Attach the entity to a SIM device below the account device."""
         super().__init__(coordinator)
@@ -47,7 +46,7 @@ class AirBalticCardSimEntity(CoordinatorEntity[AirBalticCardCoordinator]):
             name=f"SIM {sim_number}",
             manufacturer=MANUFACTURER,
             model=SIM_MODEL,
-            via_device=(DOMAIN, f"{account_id}_account"),
+            via_device_id=account_device_id,
         )
 
     @property

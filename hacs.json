@@ -1,6 +1,6 @@
 {
   "name": "AirBalticCard SIM Balance",
-  "homeassistant": "2025.10.0",
+  "homeassistant": "2026.8.0",
   "render_readme": true,
   "zip_release": true,
   "filename": "airbalticcard.zip"

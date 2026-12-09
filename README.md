@@ -11,8 +11,8 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/version-1.3.3-blue" alt="Version">
-  <img src="https://img.shields.io/badge/HA-2025.10%2B-41BDF5" alt="Home Assistant">
-  <img src="https://img.shields.io/badge/Python-3.13%2B-3776AB" alt="Python">
+  <img src="https://img.shields.io/badge/HA-2026.8%2B-41BDF5" alt="Home Assistant">
+  <img src="https://img.shields.io/badge/Python-3.14%2B-3776AB" alt="Python">
   <img src="https://img.shields.io/badge/IoT%20class-cloud__polling-yellow" alt="IoT class">
   <img src="https://img.shields.io/badge/HACS-custom-orange" alt="HACS">
 </p>

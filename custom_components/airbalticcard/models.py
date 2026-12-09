@@ -13,4 +13,4 @@ class AirBalticCardRuntimeData:
 
     coordinator: AirBalticCardCoordinator
     account_id: str
-    username: str
+    account_device_id: str

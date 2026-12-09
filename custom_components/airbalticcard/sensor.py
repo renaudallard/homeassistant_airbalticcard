@@ -58,9 +58,11 @@ async def async_setup_entry(
             known.add(number)
             forget = partial(_forget, number)
             for sensor in (
-                AirBalticCardSimBalanceSensor(coordinator, runtime.account_id, number),
+                AirBalticCardSimBalanceSensor(
+                    coordinator, runtime.account_id, runtime.account_device_id, number
+                ),
                 AirBalticCardSimDescriptionSensor(
-                    coordinator, runtime.account_id, number
+                    coordinator, runtime.account_id, runtime.account_device_id, number
                 ),
             ):
                 sensor.async_on_remove(forget)
@@ -70,12 +72,8 @@ async def async_setup_entry(
 
     async_add_entities(
         [
-            AirBalticCardAccountSensor(
-                coordinator, runtime.account_id, runtime.username
-            ),
-            AirBalticCardTotalSimCreditSensor(
-                coordinator, runtime.account_id, runtime.username
-            ),
+            AirBalticCardAccountSensor(coordinator, runtime.account_id),
+            AirBalticCardTotalSimCreditSensor(coordinator, runtime.account_id),
         ]
     )
     _add_new_sims()
@@ -92,11 +90,9 @@ class AirBalticCardAccountSensor(AirBalticCardAccountEntity, SensorEntity):
     _attr_icon = "mdi:wallet"
     _attr_translation_key = "account_credit"
 
-    def __init__(
-        self, coordinator: AirBalticCardCoordinator, account_id: str, username: str
-    ) -> None:
+    def __init__(self, coordinator: AirBalticCardCoordinator, account_id: str) -> None:
         """Set the account-scoped unique ID."""
-        super().__init__(coordinator, account_id, username)
+        super().__init__(coordinator, account_id)
         self._attr_unique_id = f"{DOMAIN}_{account_id}_account_credit"
 
     @property
@@ -115,11 +111,9 @@ class AirBalticCardTotalSimCreditSensor(AirBalticCardAccountEntity, SensorEntity
     _attr_icon = "mdi:cash-multiple"
     _attr_translation_key = "total_sim_credit"
 
-    def __init__(
-        self, coordinator: AirBalticCardCoordinator, account_id: str, username: str
-    ) -> None:
+    def __init__(self, coordinator: AirBalticCardCoordinator, account_id: str) -> None:
         """Set the account-scoped unique ID."""
-        super().__init__(coordinator, account_id, username)
+        super().__init__(coordinator, account_id)
         self._attr_unique_id = f"{DOMAIN}_{account_id}_total_sim_credit"
 
     @property
@@ -145,10 +139,14 @@ class AirBalticCardSimBalanceSensor(AirBalticCardSimEntity, SensorEntity):
     _attr_translation_key = "sim_balance"
 
     def __init__(
-        self, coordinator: AirBalticCardCoordinator, account_id: str, sim_number: str
+        self,
+        coordinator: AirBalticCardCoordinator,
+        account_id: str,
+        account_device_id: str,
+        sim_number: str,
     ) -> None:
         """Set the account-scoped unique ID."""
-        super().__init__(coordinator, account_id, sim_number)
+        super().__init__(coordinator, account_id, account_device_id, sim_number)
         self._attr_unique_id = f"{DOMAIN}_{account_id}_{sim_number}_balance"
 
     @property
@@ -198,10 +196,14 @@ class AirBalticCardSimDescriptionSensor(AirBalticCardSimEntity, SensorEntity):
     _attr_translation_key = "sim_description"
 
     def __init__(
-        self, coordinator: AirBalticCardCoordinator, account_id: str, sim_number: str
+        self,
+        coordinator: AirBalticCardCoordinator,
+        account_id: str,
+        account_device_id: str,
+        sim_number: str,
     ) -> None:
         """Set the account-scoped unique ID."""
-        super().__init__(coordinator, account_id, sim_number)
+        super().__init__(coordinator, account_id, account_device_id, sim_number)
         self._attr_unique_id = f"{DOMAIN}_{account_id}_{sim_number}_description"
 
     @property

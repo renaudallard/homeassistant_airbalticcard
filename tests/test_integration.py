@@ -126,6 +126,49 @@ async def test_entry_from_1_2_x_is_migrated(hass, monkeypatch):
     )
 
 
+async def test_sim_devices_link_to_the_account_device(hass, monkeypatch, caplog):
+    """SIM devices name the account device by its registry id."""
+    entry = await add_entry(hass, monkeypatch, {"v": payload("111")}, version=2)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    account = get_device(hass, entry, "account")
+    sim = get_device(hass, entry, "111")
+    assert account.name == "AirBalticCard Account (user@example.com)"
+    assert account.manufacturer == "AirBaltic"
+    assert account.model == "Prepaid SIM Platform"
+    assert sim.via_device_id == account.id
+    # Home Assistant 2026.10 and later report the deprecated via_device.
+    assert "via_device" not in caplog.text
+
+
+async def test_account_device_deleted_while_unloaded(hass, monkeypatch):
+    """Setup registers the account device again and the SIMs link to it."""
+    entry = await add_entry(hass, monkeypatch, {"v": payload("111")}, version=2)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    account = get_device(hass, entry, "account")
+    assert await async_remove_config_entry_device(hass, entry, account)
+    dr.async_get(hass).async_remove_device(account.id)
+    assert get_device(hass, entry, "account") is None
+    assert get_device(hass, entry, "111").via_device_id is None
+
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    assert (
+        get_device(hass, entry, "111").via_device_id
+        == get_device(hass, entry, "account").id
+    )
+    balance = er.async_get(hass).async_get_entity_id(
+        "sensor", DOMAIN, f"{DOMAIN}_{entry.entry_id}_111_balance"
+    )
+    assert hass.states.get(balance).state == "2.5"
+
+
 async def test_sim_returns_after_its_device_was_deleted(hass, monkeypatch):
     """A deleted stale SIM device must not blacklist the number."""
     data = {"v": payload("111")}
