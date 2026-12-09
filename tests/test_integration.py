@@ -1,18 +1,22 @@
 """End-to-end tests against a real Home Assistant.
 
-These need pytest-homeassistant-custom-component; tests/test_api_parsing.py
-deliberately does not, so the parsing can be checked without it.
+These need a Home Assistant test harness: pytest-homeassistant-custom-component
+up to 2026.10, pytest-homeassistant from 2026.11 on. tests/test_api_parsing.py
+deliberately needs neither, so the parsing can be checked without them.
 """
 
 import pytest
 
-# Everything below needs a real Home Assistant. Skip the whole module when the
-# harness is not installed, so tests/test_api_parsing.py still runs on its own.
-pytest.importorskip("pytest_homeassistant_custom_component")
+# Everything below needs a real Home Assistant. Skip the whole module when no
+# harness is installed, so tests/test_api_parsing.py still runs on its own.
+try:
+    from pytest_homeassistant.common import MockConfigEntry
+except ImportError:
+    pytest.importorskip("pytest_homeassistant_custom_component")
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
-from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.airbalticcard import async_remove_config_entry_device
 
@@ -34,6 +38,13 @@ def payload(*numbers):
         "account_credit": 10.0,
         "sims": [{"number": n, "name": f"SIM {n}", "credit": 2.5} for n in numbers],
     }
+
+
+def get_device(hass, entry, suffix):
+    """Return the device of *entry* identified as <entry_id>_<suffix>."""
+    return dr.async_get(hass).async_get_device_by_identifier(
+        (DOMAIN, f"{entry.entry_id}_{suffix}"), entry.entry_id
+    )
 
 
 async def add_entry(hass, monkeypatch, data, **kwargs):
@@ -110,8 +121,8 @@ async def test_entry_from_1_2_x_is_migrated(hass, monkeypatch):
     assert f"{DOMAIN}_{entry_id}_refresh" in unique_ids
 
     assert (
-        device_registry.async_get_device({(DOMAIN, f"{entry_id}_111")}).via_device_id
-        == device_registry.async_get_device({(DOMAIN, f"{entry_id}_account")}).id
+        get_device(hass, entry, "111").via_device_id
+        == get_device(hass, entry, "account").id
     )
 
 
@@ -143,11 +154,9 @@ async def test_sim_returns_after_its_device_was_deleted(hass, monkeypatch):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
 
-    device = device_registry.async_get_device({(DOMAIN, f"{entry.entry_id}_111")})
+    device = get_device(hass, entry, "111")
     assert await async_remove_config_entry_device(hass, entry, device)
-    device_registry.async_update_device(
-        device.id, remove_config_entry_id=entry.entry_id
-    )
+    device_registry.async_remove_device(device.id)
     await hass.async_block_till_done()
     assert sim_entities() == []
 
@@ -223,12 +232,10 @@ async def test_a_live_sim_device_cannot_be_deleted(hass, monkeypatch):
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    device_registry = dr.async_get(hass)
     for suffix in ("111", "account"):
-        device = device_registry.async_get_device(
-            {(DOMAIN, f"{entry.entry_id}_{suffix}")}
+        assert not await async_remove_config_entry_device(
+            hass, entry, get_device(hass, entry, suffix)
         )
-        assert not await async_remove_config_entry_device(hass, entry, device)
 
 
 async def test_device_removal_is_allowed_while_the_entry_is_unloaded(hass, monkeypatch):
@@ -239,8 +246,7 @@ async def test_device_removal_is_allowed_while_the_entry_is_unloaded(hass, monke
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
 
-    device_registry = dr.async_get(hass)
-    device = device_registry.async_get_device({(DOMAIN, f"{entry.entry_id}_111")})
+    device = get_device(hass, entry, "111")
 
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()

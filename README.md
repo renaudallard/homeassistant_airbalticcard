@@ -272,8 +272,17 @@ venv/bin/ruff format --check custom_components tests
 
 `tests/test_api_parsing.py` covers the page parsing and needs no Home
 Assistant; `tests/test_integration.py` drives a real one and skips itself when
-`pytest-homeassistant-custom-component` is not installed. Keep the venv out of
-the repo root or add it to `.gitignore`.
+no harness is installed. `requirements-dev.txt` pins
+`pytest-homeassistant-custom-component`, which runs Home Assistant 2026.8. CI
+also runs the tests on a current release, in a venv of their own:
+
+```sh
+python -m venv venv-ha && venv-ha/bin/pip install homeassistant==2026.12.1 \
+    pytest-homeassistant==2026.12.1 beautifulsoup4
+venv-ha/bin/python -m pytest tests/test_integration.py -c tests/pytest.ini -p no:respx
+```
+
+Keep the venvs out of the repo root or add them to `.gitignore`.
 
 ---
 

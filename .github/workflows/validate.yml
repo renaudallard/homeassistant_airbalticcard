@@ -73,3 +73,26 @@ jobs:
       # do not mix with the plain sync tests, which the job above covers.
       - name: Integration tests against a real Home Assistant
         run: python -m pytest tests/test_integration.py -q -c tests/pytest.ini
+
+  integration-tests-current:
+    # The pinned harness above runs Home Assistant 2026.8. Deprecations only
+    # show on a current release.
+    name: integration tests (current Home Assistant)
+    runs-on: ubuntu-latest
+    env:
+      HA_VERSION: "2026.12.1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      # Home Assistant pins its own dependencies, so only beautifulsoup4 is
+      # taken from requirements-dev.txt.
+      - run: >
+          pip install "homeassistant==$HA_VERSION"
+          "pytest-homeassistant==$HA_VERSION"
+          "$(grep '^beautifulsoup4==' requirements-dev.txt)"
+      # respx's plugin imports httpx before Home Assistant aliases it, so the
+      # harness asks for it to be left out.
+      - name: Integration tests against a current Home Assistant
+        run: python -m pytest tests/test_integration.py -q -c tests/pytest.ini -p no:respx
