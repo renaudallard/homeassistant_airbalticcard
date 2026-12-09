@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.3.3-blue" alt="Version">
+  <img src="https://img.shields.io/badge/version-2026.12.0-blue" alt="Version">
   <img src="https://img.shields.io/badge/HA-2026.8%2B-41BDF5" alt="Home Assistant">
   <img src="https://img.shields.io/badge/Python-3.14%2B-3776AB" alt="Python">
   <img src="https://img.shields.io/badge/IoT%20class-cloud__polling-yellow" alt="IoT class">
@@ -156,6 +156,12 @@ Logs appear in **Settings > System > Logs** or in `home-assistant.log`.
 ---
 
 ## Changelog
+
+### 2026.12.0
+- Versions now follow the year and month, as Home Assistant's do.
+- Requires Home Assistant 2026.8 or later.
+- SIM devices link to the account device by its device id. Home Assistant
+  2026.10 and later warned that the old way stops working in 2027.8.
 
 ### 1.3.3
 - HACS and the Home Assistant Marketplace install the integration from
